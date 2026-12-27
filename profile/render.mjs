@@ -11,11 +11,14 @@ const portrait = fs.readFileSync(new URL('portrait.txt', ici), 'utf8').trim().sp
 const police = (g) => fs.readFileSync(createRequire(import.meta.url).resolve(`@fontsource/jetbrains-mono/files/jetbrains-mono-latin-${g}-normal.woff2`));
 const P = { 400: police(400), 700: police(700) };
 
+const fichier = new URL('data/github.json', ici);
+const gh = fs.existsSync(fichier) ? JSON.parse(fs.readFileSync(fichier)) : null; // sans données, pas de cartes chiffrées
+
 const THEMES = {
-  light: { fond: '#f7f8fd', bord: '#d9deee', encre: '#0b1020', gris: '#565d76', accent: '#2a3fe8', ambre: '#a85b00', vide: '#e5e9f6',
-    carres: ['#e5e9f6', '#b9c3fb', '#7c8df7', '#2a3fe8', '#16218f'], visage: ['#111a6e', '#1f2fb4', '#2f44e6', '#5a6cf2', '#8896f7', '#b0bafa', '#cdd4fc'] },
-  dark: { fond: '#080b16', bord: '#232839', encre: '#eef0f8', gris: '#a0a6ba', accent: '#93a1ff', ambre: '#ffb354', vide: '#11162a',
-    carres: ['#11162a', '#1b2566', '#2736ad', '#4055f5', '#93a1ff'], visage: ['#18205a', '#212d8a', '#2b3cc4', '#4055f5', '#6d7ef9', '#a0acfc', '#dce1ff'] },
+  light: { clair: true, fond: '#FBF3EC', bord: '#EAD3CC', encre: '#1E0B0C', gris: '#7A5E5A', accent: '#C40F16', vide: '#F1E2DD', blanc: '#5A0D12',
+    carres: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'], visage: ['#6E070B', '#9A0B10', '#C40F16', '#E1141A', '#EC4F4B', '#F08A80', '#F5B0A7'] },
+  dark: { clair: false, fond: '#0B0506', bord: '#2A1517', encre: '#FBF3EC', gris: '#A98F8B', accent: '#FF3B40', vide: '#1A0B0C', blanc: '#FBF3EC',
+    carres: ['#1A0B0C', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'], visage: ['#3A090C', '#5F0D12', '#8A1016', '#B8141B', '#E1141A', '#FF4247', '#FF8083'] },
 };
 const LETTRES = { // 5 x 7
   A: '01110 10001 10001 11111 10001 10001 10001', B: '11110 10001 10001 11110 10001 10001 11110', C: '01111 10000 10000 10000 10000 10000 01111',
@@ -47,80 +50,137 @@ async function carte(nom, l, h, titre, dessine) {
     }
     // L'état de repos est la carte finie ; chaque boucle dure 14 s, dont environ 10 s lisibles.
     const css = `${polices}text{font-family:J,ui-monospace,monospace}
-.p{animation:p 14s ease-out infinite both}.f{animation:f 14s ease-out infinite both}.t{transform-box:fill-box;transform-origin:0 0;animation:t 14s ease-in-out infinite both}.o{transform-box:fill-box;transform-origin:0 50%;animation:o 14s ease-in-out infinite both}
+.p{animation:p 13s ease-out infinite both}.f{animation:f 13s ease-out infinite both}.t{transform-box:fill-box;transform-origin:0 0;animation:t 13s ease-in-out infinite both}.o{transform-box:fill-box;transform-origin:0 50%;animation:o 13s ease-in-out infinite both}
 @keyframes p{0%{opacity:0}3%,88%{opacity:1}91%,100%{opacity:0}}
 @keyframes f{0%{opacity:0;transform:translateX(-14px)}4%,88%{opacity:1;transform:none}91%,100%{opacity:0;transform:none}}
 @keyframes t{0%{transform:scaleY(0)}14%,88%{transform:none;opacity:1}91%{transform:none;opacity:0}92%,100%{transform:scaleY(0);opacity:0}}
 @keyframes o{0%{transform:scaleX(.1);opacity:0}4%,88%{transform:none;opacity:1}91%,100%{transform:none;opacity:0}}
-@media(prefers-reduced-motion:reduce){.p,.f,.t,.o{animation:none}}`;
+.r{opacity:0;animation:r 13s linear infinite both}.s{opacity:0;animation:s 13s linear infinite both}.b{animation:b 13s cubic-bezier(.3,1.2,.5,1) infinite both}
+@keyframes r{0%{opacity:0}2%,11%{opacity:1}14%,100%{opacity:0}}
+@keyframes s{0%,20%{opacity:0}22%{opacity:.75}26%,100%{opacity:0}}
+@keyframes b{0%{opacity:0;transform:translateY(-70px)}4%,88%{opacity:1;transform:none}91%,100%{opacity:0;transform:none}}
+@media(prefers-reduced-motion:reduce){.p,.f,.t,.o,.r,.s,.b{animation:none}}`;
     fs.writeFileSync(new URL(`cards/${nom}-${theme}.svg`, ici), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${l} ${h}" width="${l}" height="${h}" role="img" aria-label="${ech(titre)}"><style>${css}</style><rect x="1" y="1" width="${l - 2}" height="${h - 2}" rx="16" fill="${t.fond}" stroke="${t.bord}" stroke-width="2"/>${corps}</svg>\n`);
   }
 }
 
+const G = ' font-weight="700"';
+const entete = (t, nom, cmd, x = 32, y = 42) => carre(x, y - 13, 14, t.accent) + texte(x + 26, y, nom, 20, t.encre, G) + texte(x + 26 + nom.length * 12 + 16, y, cmd, 17, t.gris);
+const lum = (h) => { const [r, g, b] = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const teinte = (h, t) => (t.clair ? lum(h) > 0.72 : lum(h) < 0.2) ? t.encre : `#${h}`;
+const base = 'M12 2C7 2 3 3.6 3 5.500v13C3 20.400 7 22 12 22s9-1.600 9-3.500v-13C21 3.600 17 2 12 2Zm0 2c4.400 0 7 1.200 7 1.500S16.400 7 12 7 5 5.800 5 5.500 7.600 4 12 4ZM5 8c1.700.700 4.200 1 7 1s5.300-.300 7-1v4c0 .300-2.600 1.500-7 1.500S5 12.300 5 12Zm0 6.500c1.700.700 4.200 1 7 1s5.300-.300 7-1v4c0 .300-2.600 1.500-7 1.500s-7-1.200-7-1.500Z';
+const logo = (ic, x, y, e, t) => `<path transform="translate(${x} ${y}) scale(${e})" d="${ic ? icones[ic].path : base}" fill="${ic ? teinte(icones[ic].hex, t) : t.accent}"/>`;
+
+fs.rmSync(new URL('cards/', ici), { recursive: true, force: true });
 fs.mkdirSync(new URL('cards/', ici), { recursive: true });
 
-await carte('header', 1280, 420, `${cfg.nom.join(' ')}, ${cfg.role}, ${cfg.lieu}`, (t) => {
+await carte('header', 1280, 420, `${cfg.nomComplet}, ${cfg.role}, ${cfg.lieu}`, (t) => {
   let s = '';
-  // portrait : le fond reste vide, le visage se compose par diagonales
-  const diag = {};
-  portrait.forEach((r, y) => [...r].forEach((c, x) => {
-    s += +c ? '' : carre(30 + x * 9, 30 + y * 9, 7.6, t.vide);
-    if (+c) (diag[x + y] ??= []).push(carre(30 + x * 9, 30 + y * 9, 7.6, t.visage[c - 1]));
-  }));
-  for (const [k, v] of Object.entries(diag)) s += `<g class="p"${d(k * 0.018)}>${v.join('')}</g>`;
-  // nom : un graphe de contributions au hasard, dans lequel les lettres s'allument
-  const pas = 18, cols = 45, rangs = 17, x0 = 436, y0 = 32, allume = new Set();
-  cfg.nom.forEach((mot, i) => [...mot].forEach((l, j) => LETTRES[l].split(' ').forEach((r, y) => [...r].forEach((b, x) => +b && allume.add(`${1 + j * 6 + x},${1 + i * 8 + y}`)))));
-  const colonnes = {};
+  const grain = [...Array(10)].map(() => []);
+  portrait.forEach((r, y) => [...r].forEach((c, x) => { if (+c) grain[Math.floor(hasard() * 10)].push(carre(36 + x * 9, 30 + y * 9, 7.8, t.visage[c - 1])); }));
+  grain.forEach((v, k) => (s += `<g class="p"${d(k * 0.13)}>${v.join('')}</g>`));
+  const pas = 27, cols = 30, rangs = 9, x0 = 436, y0 = 44, lettres = {}, eclat = {}, bruit = [[], [], [], []];
   for (let x = 0; x < cols; x++) for (let y = 0; y < rangs; y++) {
-    const px = x0 + x * pas, py = y0 + y * pas, h = hasard();
-    s += carre(px, py, 15, h > 0.93 ? t.carres[1] : t.carres[0]);
-    if (allume.has(`${x},${y}`)) (colonnes[x] ??= []).push(carre(px, py, 15, t.accent));
+    if (hasard() < 0.62) bruit[Math.floor(hasard() * 4)].push(carre(x0 + x * pas, y0 + y * pas, 23, t.carres[1 + Math.floor(hasard() * 4)]));
   }
-  for (const [x, v] of Object.entries(colonnes)) s += `<g class="p"${d(0.5 + x * 0.035)}>${v.join('')}</g>`;
-  return s + texte(x0, 376, `${cfg.role}, ${cfg.lieu}`, 27, t.encre, ' font-weight="700"');
+  bruit.forEach((v, k) => (s += `<g class="r" opacity="0"${d(k * 0.12)}>${v.join('')}</g>`));
+  const debut = Math.floor((cols - (cfg.nom.length * 6 - 1)) / 2);
+  [...cfg.nom].forEach((l, j) => LETTRES[l].split(' ').forEach((r, y) => [...r].forEach((b, x) => {
+    if (!+b) return;
+    const c = debut + j * 6 + x, a = [x0 + c * pas, y0 + (1 + y) * pas, 24.5];
+    (lettres[c] ??= []).push(carre(...a, hasard() > 0.8 ? t.carres[4] : t.carres[3]));
+    (eclat[c] ??= []).push(carre(...a, t.clair ? '#fff' : '#FFD9D6'));
+  })));
+  for (const [c, v] of Object.entries(lettres)) s += `<g class="p"${d(1.2 + c * 0.045)}>${v.join('')}</g><g class="s" opacity="0"${d(c * 0.035)}>${eclat[c].join('')}</g>`;
+  return s + `<g class="f"${d(2.4)}>${texte(x0, 336, cfg.role, 25, t.encre, G)}${carre(x0, 360, 14, t.accent)}${texte(x0 + 26, 374, cfg.lieu, 19, t.gris)}</g>`;
 });
 
-await carte('about', 1280, 340, `Journal : ${cfg.journal.map((j) => `${j.message}, ${j.date}`).join(' ; ')}`, (t) => {
-  let s = texte(40, 54, '$ git log --graph', 22, t.gris);
-  s += `<rect class="t" x="48" y="94" width="4" height="${(cfg.journal.length - 1) * 50}" rx="2" fill="${t.carres[3]}"/>`;
+const pasJ = 46;
+await carte('about', 1280, 100 + cfg.journal.length * pasJ, `Journal : ${cfg.journal.map((j) => `${j.message}, ${j.date}`).join(' ; ')}`, (t) => {
+  let s = entete(t, 'about', 'git log --graph') + `<rect class="t" x="50" y="92" width="4" height="${(cfg.journal.length - 1) * pasJ}" fill="${t.carres[3]}"/>`;
   cfg.journal.forEach((j, i) => {
-    const y = 94 + i * 50, h = createHash('sha1').update(j.message).digest('hex').slice(0, 7);
-    s += `<g class="f"${d(0.2 + i * 0.35)}>${carre(41, y - 9, 18, i ? t.accent : t.ambre)}${texte(84, y + 8, h, 22, t.ambre)}${texte(204, y + 8, j.message, 22, t.encre, i ? '' : ' font-weight="700"')}${texte(1240, y + 8, j.date, 20, t.gris, ' text-anchor="end"')}</g>`;
+    const y = 92 + i * pasJ, h = createHash('sha1').update(j.message).digest('hex').slice(0, 7), tete = '(HEAD -> main)';
+    const noeud = i ? carre(43, y - 9, 18, t.carres[3]) : `<rect x="44.500" y="${y - 7.5}" width="15" height="15" rx="3" fill="${t.fond}" stroke="${t.accent}" stroke-width="3"/>`;
+    s += `<g class="f"${d(0.2 + i * 0.32)}>${noeud}${texte(84, y + 7, h, 20, t.gris)}${i ? '' : texte(184, y + 7, tete, 20, t.accent, G)}${texte(i ? 184 : 368, y + 7, j.message, 20, t.encre, G)}${texte(1244, y + 7, j.date, 17, t.gris, ' text-anchor="end"')}</g>`;
   });
   return s;
 });
 
-await carte('stack', 1280, 190, `Outils : ${cfg.outils.map((o) => o[0]).join(', ')}`, (t) => cfg.outils.map(([nom, ic], i) => {
-  const x = 34 + i * 153, base = '<path d="M12 2C7 2 3 3.6 3 5.5v13C3 20.4 7 22 12 22s9-1.6 9-3.5v-13C21 3.6 17 2 12 2Zm0 2c4.400 0 7 1.200 7 1.500S16.400 7 12 7 5 5.800 5 5.500 7.600 4 12 4ZM5 8c1.700.700 4.200 1 7 1s5.300-.300 7-1v4c0 .300-2.600 1.500-7 1.500S5 12.300 5 12Zm0 6.500c1.700.700 4.200 1 7 1s5.300-.300 7-1v4c0 .300-2.600 1.500-7 1.500s-7-1.200-7-1.500Z"/>';
-  return `<g class="o"${d(i * 0.13)}><rect x="${x}" y="28" width="141" height="134" rx="12" fill="${t.vide}"/><g transform="translate(${x + 46.5} 48) scale(2)" fill="${t.accent}">${ic ? `<path d="${icones[ic].path}"/>` : base}</g>${texte(x + 70.5, 138, nom, 17, t.encre, ' text-anchor="middle"')}</g>`;
+await carte('stack', 1280, 342, `Outils : ${cfg.outils.map((o) => o[0]).join(', ')}`, (t) => entete(t, 'stack', `ls ~/stack | wc -l  ${cfg.outils.length}`) + cfg.outils.map(([nom, ic], i) => {
+  const x = 32 + (i % 8) * 153.3, y = 68 + Math.floor(i / 8) * 128;
+  return `<g class="o"${d(i * 0.11)}><rect x="${x}" y="${y}" width="143" height="118" rx="8" fill="${t.vide}"/>${logo(ic, x + 47.5, y + 20, 2, t)}${texte(x + 71.500, y + 98, nom, 16, t.encre, `${G} text-anchor="middle"`)}</g>`;
 }).join(''));
 
-for (const p of cfg.projets) await carte(`projet-${p.id}`, 630, 214, `${p.nom} : ${p.texte}`, (t) => {
-  let s = texte(32, 58, p.nom, 29, t.encre, ' font-weight="700"') + texte(32, 98, p.texte, 19.5, t.gris);
-  s += `<g class="p"${d(0.3)}>${carre(32, 124, 15, t.ambre)}</g>` + texte(58, 138, p.langue, 18, t.encre);
-  let x = 32;
-  p.tags.forEach((g, i) => { const l = g.length * 9.7 + 28; s += `<g class="f"${d(0.5 + i * 0.2)}><rect x="${x}" y="160" width="${l}" height="32" rx="8" fill="${t.vide}"/>${texte(x + 14, 182, g, 16, t.accent)}</g>`; x += l + 10; });
+if (gh) {
+  const max = Math.log(1 + Math.max(10, ...Object.values(gh.stats)));
+  await carte('stats', 630, 350, `Statistiques : ${Object.entries(gh.stats).map(([k, v]) => `${v} ${k}`).join(', ')}`, (t) => entete(t, 'stats', 'public') + Object.entries(gh.stats).map(([k, v], i) => {
+    const x = 34 + i * 116, n = v ? Math.max(1, Math.round((13 * Math.log(1 + v)) / max)) : 0;
+    let s = `<rect x="${x}" y="296" width="94" height="3" rx="1.500" fill="${t.carres[1]}"/>`;
+    for (let b = 0; b < n; b++) s += `<g class="b"${d(0.2 + i * 0.15 + b * 0.09)}>${[0, 1, 2, 3].map((c) => carre(x + c * 24, 278 - b * 15, 22, t.carres[b === n - 1 ? 4 : 3]).replace(/height="22"/, 'height="13"')).join('')}</g>`;
+    return s + `<g class="p"${d(0.5 + i * 0.15 + n * 0.09)}>${texte(x + 47, 268 - Math.max(0, n - 1) * 15, String(v), 20, t.encre, `${G} text-anchor="middle"`)}</g>` + texte(x + 47, 324, k, 17, t.gris, ' text-anchor="middle"');
+  }).join(''));
+
+  const tri = Object.entries(gh.langues).sort((a, b) => b[1] - a[1]), somme = tri.reduce((s, l) => s + l[1], 0) || 1;
+  const parts = tri.slice(0, 5).map(([nom, n]) => ({ nom, pc: (100 * n) / somme }));
+  if (tri.length > 5) parts.push({ nom: 'autres', pc: (100 * tri.slice(5).reduce((s, l) => s + l[1], 0)) / somme });
+  parts.forEach((p) => (p.n = Math.floor(p.pc)));
+  [...parts].sort((a, b) => b.pc % 1 - (a.pc % 1)).slice(0, 100 - parts.reduce((s, p) => s + p.n, 0)).forEach((p) => p.n++);
+  await carte('languages', 630, 350, `Langages : ${parts.map((p) => `${p.nom} ${p.pc.toFixed(1)} %`).join(', ')}`, (t) => {
+    const c = [t.carres[3], t.blanc, t.carres[2], t.carres[4], t.gris, t.carres[1]], cases = parts.flatMap((p, i) => Array(p.n).fill(c[i]));
+    let s = entete(t, 'languages', '1 carré = 1 %');
+    for (let i = 0; i < 100; i++) s += carre(34 + (i % 10) * 26, 68 + Math.floor(i / 10) * 26, 23, t.vide) + (cases[i] ? carre(34 + (i % 10) * 26, 68 + Math.floor(i / 10) * 26, 23, cases[i], ` class="p"${d(0.2 + i * 0.022)}`) : '');
+    return s + parts.map((p, i) => `<g class="f"${d(0.5 + i * 0.25)}>${carre(322, 78 + i * 38, 14, c[i])}${texte(346, 91 + i * 38, p.nom.length > 16 ? `${p.nom.slice(0, 15)}…` : p.nom, 17, t.encre)}${texte(598, 91 + i * 38, `${p.pc.toFixed(1)} %`, 16, t.gris, ' text-anchor="end"')}</g>`).join('');
+  });
+
+  const jours = gh.semaines.flat(), series = [];
+  jours.forEach((j) => { if (j.n) { const s = series.at(-1); s?.ouverte ? s.jours.push(j.date) : series.push({ ouverte: true, jours: [j.date] }); } else if (series.length) series.at(-1).ouverte = false; });
+  const longue = series.reduce((a, b) => (b.jours.length > a.length ? b.jours : a), []);
+  // aujourd'hui peut encore être vide : la série en cours s'arrête alors à hier
+  const fin = jours.at(-1)?.n ? jours.at(-1) : jours.at(-2), courante = series.at(-1)?.jours.at(-1) === fin?.date ? series.at(-1).jours : [];
+  const MOIS = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc'];
+  const jm = (x) => `${+x.slice(8)} ${MOIS[+x.slice(5, 7) - 1]}`, periode = (l) => (l.length ? `${jm(l[0])} au ${jm(l.at(-1))}` : 'aucune'), pl = (n) => `${n} jour${n > 1 ? 's' : ''}`;
+  await carte('streak', 1280, 250, `${gh.total} contributions en un an, plus longue série ${pl(longue.length)}, série en cours ${pl(courante.length)}`, (t) => {
+    let s = entete(t, 'streak', 'un an de contributions'), avant = -9;
+    gh.semaines.forEach((sem, x) => {
+      const m = +sem[0].date.slice(5, 7) - 1;
+      if ((!x || +gh.semaines[x - 1][0].date.slice(5, 7) - 1 !== m) && x - avant > 2) { s += texte(34 + x * 17.4, 82, MOIS[m], 14, t.gris); avant = x; }
+      const plein = [];
+      sem.forEach((j) => { const y = new Date(j.date).getUTCDay(), a = [34 + x * 17.4, 92 + y * 18, 15]; s += carre(...a, t.carres[0]); if (j.n) plein.push(carre(...a, t.carres[j.niveau])); const k = longue.indexOf(j.date); if (k >= 0 && longue.length > 1) plein.push(carre(...a, t.clair ? '#5A0D12' : '#FFC9C5', ` class="p"${d(2.4 + k * Math.min(0.12, 2 / longue.length))}`)); });
+      if (plein.length) s += `<g class="p"${d(0.2 + x * 0.03)}>${plein.join('')}</g>`;
+    });
+    [[String(gh.total), 'contributions en un an'], [pl(courante.length), `en cours, ${periode(courante)}`], [pl(longue.length), `record, ${periode(longue)}`]].forEach(([a, b], i) => (s += `<g class="f"${d(1 + i * 0.4)}>${texte(984, 84 + i * 58, a, 24, i ? t.encre : t.accent, G)}${texte(984, 105 + i * 58, b, 14.5, t.gris)}</g>`));
+    return s;
+  });
+}
+
+await carte('projects', 1280, 66, 'Projets', (t) => entete(t, 'projects', 'gh repo list --pinned'));
+for (const p of cfg.projets) await carte(`projet-${p.id}`, 630, 186, `${p.nom} : ${p.texte}`, (t) => {
+  let s = `<path transform="translate(32 30) scale(1.500)" d="M2 2.500A2.500 2.500 0 0 1 4.500 0h8.750a.750.750 0 0 1 .750.750v12.500a.750.750 0 0 1-.750.750h-2.500v-1.500h1.750v-2h-8a1 1 0 0 0-.714 1.700.750.750 0 1 1-1.072 1.050A2.500 2.500 0 0 1 2 11.500Zm10.500-1h-8a1 1 0 0 0-1 1v6.708A2.500 2.500 0 0 1 4.500 9h8Z" fill="${t.gris}"/>`;
+  s += texte(66, 50, p.nom, 23, t.accent, G) + texte(598, 49, p.etat, 15, t.gris, ' text-anchor="end"') + `<g class="f"${d(0.3)}>${texte(32, 94, p.texte, 18.5, t.encre)}</g>`;
+  let x = 58 + p.langue.length * 10.2 + 24;
+  s += carre(32, 136, 14, t.accent, ` class="p"${d(0.6)}`) + texte(56, 149, p.langue, 17, t.encre, G);
+  p.tags.forEach((g, i) => { s += `<g class="p"${d(0.8 + i * 0.2)}>${texte(x, 149, g, 15.5, t.gris)}</g>`; x += g.length * 9.3 + 22; });
   return s;
 });
 
-for (const l of cfg.liens) await carte(`lien-${l.id}`, 630, 88, l.texte, (t) => carre(34, 34, 20, t.ambre, ` class="p"${d(0.2)}`) + texte(74, 53, l.texte, 25, t.encre, ' font-weight="700"') + `<path d="M572 32l12 12-12 12" fill="none" stroke="${t.accent}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`);
+for (const l of cfg.liens) await carte(`lien-${l.id}`, 410, 84, l.texte, (t) => { const x = 205 - (l.texte.length * 13.2 + 44) / 2; return logo(l.icone, x, 28, 1.17, t).replace(/fill="[^"]*"\/>$/, `fill="${t.accent}"/>`) + texte(x + 44, 50, l.texte, 22, t.encre, G); });
 
-await carte('footer', 1280, 140, 'git push origin main : tout est à jour', (t) => {
-  let s = texte(40, 50, '$ git push origin main', 22, t.gris);
-  for (let i = 0; i < 60; i++) s += carre(40 + i * 20, 68, 16, t.carres[0]) + carre(40 + i * 20, 68, 16, i === 59 ? t.ambre : t.carres[Math.min(4, 1 + Math.floor(i / 15))], ` class="p"${d(i * 0.035)}`);
-  return s + `<g class="p"${d(2.3)}>${texte(40, 116, 'Everything up-to-date', 20, t.encre)}</g>`;
+await carte('footer', 1280, 150, 'git push origin main : Everything up-to-date', (t) => {
+  let s = texte(34, 48, '$', 20, t.accent, G) + texte(58, 48, 'git push origin main', 20, t.encre, G);
+  for (let i = 0; i < 61; i++) s += carre(34 + i * 19.9, 70, 17, t.carres[0]) + carre(34 + i * 19.9, 70, 17, t.carres[i > 57 ? 4 : 3], ` class="p"${d(0.2 + i * 0.035)}`);
+  return s + `<g class="p"${d(2.5)}>${texte(34, 122, 'Everything up-to-date', 18, t.accent)}</g>`;
 });
 
 const image = (nom, alt, l) => `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${nom}-dark.svg"><img src="profile/cards/${nom}-light.svg" width="${l}" alt="${ech(alt)}"></picture>`;
-const lien = (url, contenu) => `<a href="${url}">${contenu}</a>`;
-fs.writeFileSync(new URL('../README.md', ici), `<!-- Fichier généré : modifie profile/config.json, puis lance npm run build. -->
-${image('header', `${cfg.nom.join(' ')}, ${cfg.role}, ${cfg.lieu}`, '100%')}
-${image('about', cfg.journal.map((j) => `${j.message} (${j.date})`).join('. '), '100%')}
-${image('stack', `Outils : ${cfg.outils.map((o) => o[0]).join(', ')}`, '100%')}
-<p align="center">
-${cfg.projets.map((p) => lien(p.lien, image(`projet-${p.id}`, `${p.nom} : ${p.texte}`, '49%'))).join('\n')}
-${cfg.liens.map((p) => lien(p.lien, image(`lien-${p.id}`, p.texte, '49%'))).join('\n')}
-</p>
-${image('footer', 'git push origin main, tout est à jour', '100%')}
-`);
+const lien = (url, contenu) => `<a href="${ech(url)}">${contenu}</a>`;
+const lignes = [
+  image('header', `${cfg.nomComplet}, ${cfg.role}, ${cfg.lieu}`, '100%'),
+  image('about', cfg.journal.map((j) => `${j.message} (${j.date})`).join('. '), '100%'),
+  image('stack', `Outils : ${cfg.outils.map((o) => o[0]).join(', ')}`, '100%'),
+  ...(gh ? [image('stats', `Statistiques : ${Object.entries(gh.stats).map(([k, v]) => `${v} ${k}`).join(', ')}`, '49%'), image('languages', 'Langages utilisés dans les dépôts publics', '49%'), image('streak', `${gh.total} contributions en un an`, '100%')] : []),
+  image('projects', 'Projets', '100%'),
+  ...cfg.projets.map((p) => lien(p.lien, image(`projet-${p.id}`, `${p.nom} : ${p.texte}`, '49%'))),
+  ...cfg.liens.map((l) => lien(l.lien, image(`lien-${l.id}`, l.texte, '32%'))),
+  image('footer', 'git push origin main, Everything up-to-date', '100%'),
+];
+fs.writeFileSync(new URL('../README.md', ici), `<!-- Fichier généré : modifie profile/config.json, les cartes se redessinent après le push. -->\n<p align="center">\n${lignes.join('\n')}\n</p>\n`);
