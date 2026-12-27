@@ -12,6 +12,10 @@
       "date": "en ligne"
     },
     {
+      "message": "Aïd Livestock Guard : assurance paramétrique",
+      "date": "prototype en ligne"
+    },
+    {
       "message": "Prédiction de matchs : modèle statistique + agent LLM",
       "date": "en construction"
     },
@@ -119,6 +123,20 @@
       ],
       "lien": "https://delypro.com",
       "etat": "en ligne"
+    },
+    {
+      "id": "aid",
+      "large": true,
+      "nom": "Aïd Livestock Guard",
+      "texte": "Si le prix du mouton chute avant l'Aïd, le contrat indemnise l'éleveur",
+      "langue": "Solidity, FastAPI, React",
+      "tags": [
+        "assurance paramétrique",
+        "actuariat",
+        "blockchain"
+      ],
+      "lien": "https://aid-livestock-guard-two.vercel.app",
+      "etat": "prototype en ligne"
     },
     {
       "id": "matchs",

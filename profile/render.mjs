@@ -154,9 +154,9 @@ if (gh) {
 }
 
 await carte('projects', 1280, 66, 'Projets', (t) => entete(t, 'projects', 'gh repo list --pinned'));
-for (const p of cfg.projets) await carte(`projet-${p.id}`, 630, 186, `${p.nom} : ${p.texte}`, (t) => {
+for (const p of cfg.projets) await carte(`projet-${p.id}`, p.large ? 1280 : 630, 186, `${p.nom} : ${p.texte}`, (t) => {
   let s = `<path transform="translate(32 30) scale(1.500)" d="M2 2.500A2.500 2.500 0 0 1 4.500 0h8.750a.750.750 0 0 1 .750.750v12.500a.750.750 0 0 1-.750.750h-2.500v-1.500h1.750v-2h-8a1 1 0 0 0-.714 1.700.750.750 0 1 1-1.072 1.050A2.500 2.500 0 0 1 2 11.500Zm10.500-1h-8a1 1 0 0 0-1 1v6.708A2.500 2.500 0 0 1 4.500 9h8Z" fill="${t.gris}"/>`;
-  s += texte(66, 50, p.nom, 23, t.accent, G) + texte(598, 49, p.etat, 15, t.gris, ' text-anchor="end"') + `<g class="f"${d(0.3)}>${texte(32, 94, p.texte, 18.5, t.encre)}</g>`;
+  s += texte(66, 50, p.nom, 23, t.accent, G) + texte(p.large ? 1248 : 598, 49, p.etat, 15, t.gris, ' text-anchor="end"') + `<g class="f"${d(0.3)}>${texte(32, 94, p.texte, 18.5, t.encre)}</g>`;
   let x = 58 + p.langue.length * 10.2 + 24;
   s += carre(32, 136, 14, t.accent, ` class="p"${d(0.6)}`) + texte(56, 149, p.langue, 17, t.encre, G);
   p.tags.forEach((g, i) => { s += `<g class="p"${d(0.8 + i * 0.2)}>${texte(x, 149, g, 15.5, t.gris)}</g>`; x += g.length * 9.3 + 22; });
@@ -179,7 +179,7 @@ const lignes = [
   image('stack', `Outils : ${cfg.outils.map((o) => o[0]).join(', ')}`, '100%'),
   ...(gh ? [image('stats', `Statistiques : ${Object.entries(gh.stats).map(([k, v]) => `${v} ${k}`).join(', ')}`, '49%'), image('languages', 'Langages utilisés dans les dépôts publics', '49%'), image('streak', `${gh.total} contributions en un an`, '100%')] : []),
   image('projects', 'Projets', '100%'),
-  ...cfg.projets.map((p) => lien(p.lien, image(`projet-${p.id}`, `${p.nom} : ${p.texte}`, '49%'))),
+  ...cfg.projets.map((p) => lien(p.lien, image(`projet-${p.id}`, `${p.nom} : ${p.texte}`, p.large ? '100%' : '49%'))),
   ...cfg.liens.map((l) => lien(l.lien, image(`lien-${l.id}`, l.texte, '32%'))),
   image('footer', 'git push origin main, Everything up-to-date', '100%'),
 ];
