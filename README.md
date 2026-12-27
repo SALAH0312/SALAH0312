@@ -1,16 +1,13 @@
-## Hi there 👋
-
-<!--
-**SALAH0312/SALAH0312** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<!-- Fichier généré : modifie profile/config.json, puis lance npm run build. -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" width="100%" alt="SALAH KHALIS, Développeur full-stack et IA, Maroc"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="100%" alt="Mizan : ERP pour cabinets d'avocats marocains (en développement). DelyPro : livraison de colis dans 11 villes (en ligne). Prédiction de matchs : modèle statistique + agent LLM (en construction). Master d'Excellence Data Science et Actuariat (en cours). Analyse de sentiments : projet de fin d'études (2025)"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" width="100%" alt="Outils : Python, Django, React, SQL, scikit-learn, Flask, PySpark, Hadoop"></picture>
+<p align="center">
+<a href="https://portfolio-vert-psi-fj848na472.vercel.app/projets/mizan/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projet-mizan-dark.svg"><img src="profile/cards/projet-mizan-light.svg" width="49%" alt="Mizan : ERP pour cabinets d'avocats, conçu en arabe"></picture></a>
+<a href="https://delypro.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projet-delypro-dark.svg"><img src="profile/cards/projet-delypro-light.svg" width="49%" alt="DelyPro : Livraison de colis, de la demande à la remise"></picture></a>
+<a href="https://portfolio-vert-psi-fj848na472.vercel.app/projets/prediction-football/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projet-matchs-dark.svg"><img src="profile/cards/projet-matchs-light.svg" width="49%" alt="Prédiction de matchs : Une probabilité pour chaque score"></picture></a>
+<a href="https://github.com/SALAH0312/NLP_Sentiments_Analysis_Project"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projet-sentiments-dark.svg"><img src="profile/cards/projet-sentiments-light.svg" width="49%" alt="Analyse de sentiments : Classer un texte ou les posts d'un compte X"></picture></a>
+<a href="https://portfolio-vert-psi-fj848na472.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/lien-portfolio-dark.svg"><img src="profile/cards/lien-portfolio-light.svg" width="49%" alt="Voir mon portfolio"></picture></a>
+<a href="https://portfolio-vert-psi-fj848na472.vercel.app/#contact"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/lien-contact-dark.svg"><img src="profile/cards/lien-contact-light.svg" width="49%" alt="Me contacter"></picture></a>
+</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg"><img src="profile/cards/footer-light.svg" width="100%" alt="git push origin main, tout est à jour"></picture>

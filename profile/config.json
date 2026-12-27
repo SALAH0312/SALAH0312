@@ -1,0 +1,26 @@
+{
+  "nom": ["SALAH", "KHALIS"],
+  "role": "Développeur full-stack et IA",
+  "lieu": "Maroc",
+  "journal": [
+    { "message": "Mizan : ERP pour cabinets d'avocats marocains", "date": "en développement" },
+    { "message": "DelyPro : livraison de colis dans 11 villes", "date": "en ligne" },
+    { "message": "Prédiction de matchs : modèle statistique + agent LLM", "date": "en construction" },
+    { "message": "Master d'Excellence Data Science et Actuariat", "date": "en cours" },
+    { "message": "Analyse de sentiments : projet de fin d'études", "date": "2025" }
+  ],
+  "outils": [
+    ["Python", "siPython"], ["Django", "siDjango"], ["React", "siReact"], ["SQL", ""],
+    ["scikit-learn", "siScikitlearn"], ["Flask", "siFlask"], ["PySpark", "siApachespark"], ["Hadoop", "siApachehadoop"]
+  ],
+  "projets": [
+    { "id": "mizan", "nom": "Mizan", "texte": "ERP pour cabinets d'avocats, conçu en arabe", "langue": "Django, React", "tags": ["ERP", "arabe"], "lien": "https://portfolio-vert-psi-fj848na472.vercel.app/projets/mizan/" },
+    { "id": "delypro", "nom": "DelyPro", "texte": "Livraison de colis, de la demande à la remise", "langue": "React, Socket.IO", "tags": ["en ligne", "temps réel"], "lien": "https://delypro.com" },
+    { "id": "matchs", "nom": "Prédiction de matchs", "texte": "Une probabilité pour chaque score", "langue": "Python", "tags": ["machine learning", "agent LLM"], "lien": "https://portfolio-vert-psi-fj848na472.vercel.app/projets/prediction-football/" },
+    { "id": "sentiments", "nom": "Analyse de sentiments", "texte": "Classer un texte ou les posts d'un compte X", "langue": "Python, Flask", "tags": ["NLP", "code public"], "lien": "https://github.com/SALAH0312/NLP_Sentiments_Analysis_Project" }
+  ],
+  "liens": [
+    { "id": "portfolio", "texte": "Voir mon portfolio", "lien": "https://portfolio-vert-psi-fj848na472.vercel.app" },
+    { "id": "contact", "texte": "Me contacter", "lien": "https://portfolio-vert-psi-fj848na472.vercel.app/#contact" }
+  ]
+}
